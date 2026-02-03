@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cr.cr_number }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="display-6">
+                <i class="bi bi-file-earmark-text text-primary"></i> {{ cr.cr_number }}
+            </h1>
+            <p class="text-muted mb-0">Created by {{ cr.requester.username }} on {{ cr.created_at.strftime('%B %d, %Y') }}</p>
+        </div>
+        <div>
+            {% if cr.status == 'Draft' and cr.requester_id == current_user.id %}
+                <a href="{{ url_for('main.edit_change_request', cr_id=cr.id) }}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+            {% endif %}
+            <a href="{{ url_for('main.change_requests') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Main Content Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">{{ cr.title }}</h4>
+                    {% if cr.status == 'Draft' %}
+                        <span class="badge bg-secondary badge-status">{{ cr.status }}</span>
+                    {% elif cr.status == 'Submitted' %}
+                        <span class="badge bg-warning badge-status">{{ cr.status }}</span>
+                    {% elif cr.status == 'Under Review' %}
+                        <span class="badge bg-info badge-status">{{ cr.status }}</span>
+                    {% elif cr.status == 'Approved' %}
+                        <span class="badge bg-success badge-status">{{ cr.status }}</span>
+                    {% elif cr.status == 'Rejected' %}
+                        <span class="badge bg-danger badge-status">{{ cr.status }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3">Description</h5>
+                <p class="text-muted">{{ cr.description }}</p>
+                
+                <hr class="my-4">
+                
+                <h5 class="mb-3">Business Justification</h5>
+                <p class="text-muted">{{ cr.business_justification }}</p>
+                
+                {% if cr.implementation_notes %}
+                <hr class="my-4">
+                <h5 class="mb-3">Implementation Notes</h5>
+                <p class="text-muted">{{ cr.implementation_notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Approval Section for Approvers -->
+        {% if user_approval and user_approval.status == 'Pending' %}
+        <div class="card shadow-sm mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Your Approval Required</h5>
+            </div>
+            <div class="card-body">
+                <p>This change request requires your approval (Level {{ user_approval.approval_level }}).</p>
+                <form method="POST" action="{{ url_for('main.approve_change_request', cr_id=cr.id) }}">
+                    {{ approval_form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ approval_form.comments.label(class="form-label") }}
+                        {{ approval_form.comments(class="form-control", rows="3") }}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        {{ approval_form.approve(class="btn btn-success") }}
+                        {{ approval_form.reject(class="btn btn-danger") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Comments Section -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text"></i> Comments</h5>
+            </div>
+            <div class="card-body">
+                {% if cr.comments %}
+                    {% for comment in cr.comments %}
+                    <div class="border-start border-3 border-primary ps-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ comment.user.username }}</strong>
+                            <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-0 mt-2">{{ comment.content }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">No comments yet</p>
+                {% endif %}
+                
+                <hr class="my-4">
+                
+                <h6>Add Comment</h6>
+                <form method="POST" action="{{ url_for('main.add_comment', cr_id=cr.id) }}">
+                    {{ comment_form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ comment_form.content(class="form-control", rows="3", placeholder="Share your thoughts...") }}
+                    </div>
+                    {{ comment_form.submit(class="btn btn-primary") }}
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Details Card -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted">Category</small>
+                    <p class="mb-0"><strong>{{ cr.category }}</strong></p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Priority</small>
+                    <p class="mb-0">
+                        <span class="priority-{{ cr.priority.lower() }}">
+                            <i class="bi bi-flag-fill"></i> <strong>{{ cr.priority }}</strong>
+                        </span>
+                    </p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Impact</small>
+                    <p class="mb-0"><strong>{{ cr.impact }}</strong></p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Requester</small>
+                    <p class="mb-0">{{ cr.requester.username }} ({{ cr.requester.department }})</p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Created</small>
+                    <p class="mb-0">{{ cr.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                
+                {% if cr.submitted_at %}
+                <div class="mb-3">
+                    <small class="text-muted">Submitted</small>
+                    <p class="mb-0">{{ cr.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% endif %}
+                
+                <div>
+                    <small class="text-muted">Last Updated</small>
+                    <p class="mb-0">{{ cr.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Approval Status Card -->
+        {% if cr.approvals %}
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Approval Status</h5>
+            </div>
+            <div class="card-body">
+                {% for approval in cr.approvals %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>Level {{ approval.approval_level }}</strong>
+                            <p class="mb-0 small text-muted">{{ approval.approver.username }}</p>
+                        </div>
+                        <div>
+                            {% if approval.status == 'Pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif approval.status == 'Approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif approval.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if approval.comments %}
+                    <p class="small mt-2 mb-0 text-muted fst-italic">"{{ approval.comments }}"</p>
+                    {% endif %}
+                    {% if approval.reviewed_at %}
+                    <small class="text-muted">{{ approval.reviewed_at.strftime('%Y-%m-%d') }}</small>
+                    {% endif %}
+                </div>
+                {% if not loop.last %}<hr>{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

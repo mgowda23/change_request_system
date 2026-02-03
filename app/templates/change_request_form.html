@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'New' if mode == 'new' else 'Edit' }} Change Request{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="display-6">
+        <i class="bi bi-{{ 'plus-circle' if mode == 'new' else 'pencil' }} text-primary"></i> 
+        {{ 'New' if mode == 'new' else 'Edit' }} Change Request
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-4">
+                        {{ form.title.label(class="form-label fw-bold") }}
+                        {{ form.title(class="form-control form-control-lg", placeholder="e.g., Update PLM workflow for change management") }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Provide a clear, concise title for the change request</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.description.label(class="form-label fw-bold") }}
+                        {{ form.description(class="form-control", rows="6", placeholder="Describe the change in detail...") }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Include what needs to change and why</small>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            {{ form.category.label(class="form-label fw-bold") }}
+                            {{ form.category(class="form-select") }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small">{{ form.category.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            {{ form.priority.label(class="form-label fw-bold") }}
+                            {{ form.priority(class="form-select") }}
+                            {% if form.priority.errors %}
+                                <div class="text-danger small">{{ form.priority.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            {{ form.impact.label(class="form-label fw-bold") }}
+                            {{ form.impact(class="form-select") }}
+                            {% if form.impact.errors %}
+                                <div class="text-danger small">{{ form.impact.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.business_justification.label(class="form-label fw-bold") }}
+                        {{ form.business_justification(class="form-control", rows="5", placeholder="Explain the business value and justification...") }}
+                        {% if form.business_justification.errors %}
+                            <div class="text-danger small">{{ form.business_justification.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Describe the business benefits and ROI</small>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-secondary btn-lg") }}
+                        {{ form.submit_for_approval(class="btn btn-primary btn-lg") }}
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-info-circle text-primary"></i> Guidelines</h5>
+                <ul class="small mb-0">
+                    <li class="mb-2"><strong>Title:</strong> Keep it clear and specific</li>
+                    <li class="mb-2"><strong>Description:</strong> Include current state, desired state, and approach</li>
+                    <li class="mb-2"><strong>Priority:</strong> Consider urgency and business impact</li>
+                    <li class="mb-2"><strong>Impact:</strong> Assess scope of changes across systems</li>
+                    <li><strong>Justification:</strong> Link to business objectives and measurable outcomes</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm bg-light">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-lightbulb text-warning"></i> Tip</h6>
+                <p class="small mb-0">Save as Draft to continue later, or Submit for Approval when ready for review.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
