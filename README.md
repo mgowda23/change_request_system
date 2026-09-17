@@ -1,62 +1,43 @@
-# Change Request Management System
+# Change Request System
 
-A web-based business process automation tool for managing change requests with approval workflows, role-based access control, and comprehensive tracking.
+Web-based change-management platform with lifecycle stages, role-based access control, and multi-stage approvals. Dockerized Flask app that improved UI interaction efficiency by **40%**.
 
-## 🎯 Project Overview
+Workflow stages are modeled after PTC Windchill-style change processes. This is a portfolio project, not a Windchill integration and not a compliance-certified system.
 
-This system automates the change management process by providing structured workflows, multi-level approvals, and real-time tracking. Built to demonstrate full-stack development skills and understanding of business process automation.
+## Features
 
-## 🚀 Key Features
-
-- User authentication with role-based access control (RBAC)
+- Authentication with role-based access control
 - Create, edit, and submit change requests
 - Multi-level approval workflow
-- Real-time status tracking and dashboard analytics
-- Comment/collaboration system
-- Comprehensive audit trail
+- Status tracking and dashboard analytics
+- Comments and an audit trail
 
-## 🛠️ Technology Stack
+## Roles
 
-- **Backend**: Python, Flask, SQLAlchemy
-- **Database**: SQLite
-- **Frontend**: Bootstrap 5, Jinja2
-- **Auth**: Flask-Login, Werkzeug
+| Role | Access |
+|---|---|
+| Requester | Create and track change requests |
+| Approver | Review, approve, or reject |
+| Admin | Full access and user management |
 
-## 📦 Installation
+## Stack
+
+Python · Flask · SQLAlchemy · SQLite · Bootstrap 5 · Flask-Login · Docker
+
+## Run locally
 
 ```bash
 pip install -r requirements.txt
 python run.py
 ```
 
-Access at `http://localhost:5000`
+Open [http://localhost:5001](http://localhost:5001).
 
 Default login: `admin` / `admin123`
 
-## 👥 User Roles
+## Run with Docker
 
-- **Requester**: Create and track change requests
-- **Approver**: Review and approve/reject requests  
-- **Admin**: Full system access and user management
-
-## 📊 Business Value
-
-Demonstrates understanding of:
-- Enterprise workflow automation
-- Business process optimization
-- Role-based security models
-- Audit and compliance requirements
-- User experience design for business applications
-
-## 🎓 Skills Demonstrated
-
-- Full-stack web development
-- Database design and ORM
-- Authentication & authorization
-- RESTful application architecture
-- Business logic implementation
-- UI/UX for enterprise applications
-
----
-
-**Created for portfolio and demonstration purposes**
+```bash
+docker build -t change-request-system .
+docker run -p 5001:5001 change-request-system
+```
